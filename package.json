@@ -4,13 +4,13 @@
   "description": "Backend API for LLD Studio (Express + MongoDB)",
   "private": true,
   "type": "module",
-  "main": "src/index.js",
+  "main": "src/app.js",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env src/index.js",
-    "start": "node src/index.js",
+    "dev": "node --watch --env-file-if-exists=.env src/app.js",
+    "start": "node src/app.js",
     "test": "node --test"
   },
   "dependencies": {

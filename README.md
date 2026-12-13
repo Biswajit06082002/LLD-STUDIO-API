@@ -32,7 +32,7 @@ so the browser always talks to its own origin, both locally and in production.
 
 ## Deploy (Vercel)
 1. Push this folder to its own GitHub repository.
-2. Vercel → *Add New Project* → import it (Express is detected automatically; `src/index.js` exports the app).
+2. Vercel → *Add New Project* → import it (Express is detected automatically; `src/app.js` exports the app).
 3. *Settings → Environment Variables*: add `MONGODB_URI` and `MONGODB_DB` (`lld-studio`).
 4. In the frontend's `vercel.json`, add a rewrite so `https://<frontend>/api/*` forwards to this API:
    ```json

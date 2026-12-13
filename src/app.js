@@ -34,3 +34,18 @@ export function createApp() {
 
   return app;
 }
+
+/**
+ * Vercel entrypoint: Vercel's Express support needs the entry file to import
+ * express and default-export the app. Locally (`npm run dev`) we listen instead.
+ */
+const app = createApp();
+
+if (!process.env.VERCEL && !process.env.NODE_TEST_CONTEXT) {
+  app.listen(config.port, () => {
+    console.log(`LLD Studio API listening on http://localhost:${config.port}`);
+    if (!config.mongoUri) console.warn('MONGODB_URI is not set: copy .env.example to .env and fill it in.');
+  });
+}
+
+export default app;

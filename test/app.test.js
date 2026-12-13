@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { createApp } from '../src/create-app.js';
+import { createApp } from '../src/app.js';
 
 // These tests run without a database (MONGODB_URI unset).
 delete process.env.MONGODB_URI;
