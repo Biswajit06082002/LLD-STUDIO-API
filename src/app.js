@@ -1,9 +1,29 @@
 import express from 'express';
 import helmet from 'helmet';
 import { healthRouter } from './routes/health.js';
+import { createAuthRouter } from './routes/auth.js';
+import { readSession } from './session.js';
 import { config } from './config.js';
 
-export function createApp() {
+/**
+ * Rejects state-changing requests that come from another site's page.
+ * The session cookie is SameSite=Lax already; this is a second, explicit check.
+ */
+function sameOriginWrites(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  const origin = req.headers.origin;
+  if (!origin) return next(); // non-browser clients (curl, tests) don't send Origin
+  if (config.allowedOrigins.includes(origin)) return next();
+  try {
+    if (new URL(origin).host === req.headers.host) return next();
+  } catch {
+    /* malformed Origin: fall through */
+  }
+  res.status(403).json({ error: 'Cross-site request blocked' });
+}
+
+/** @param {Parameters<typeof createAuthRouter>[0]} [deps] */
+export function createApp(deps = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -14,7 +34,9 @@ export function createApp() {
 
   // All endpoints live under /api so the frontend can proxy a single prefix.
   const api = express.Router();
+  api.use(sameOriginWrites, readSession);
   api.use('/health', healthRouter);
+  api.use('/auth', createAuthRouter(deps));
   app.use('/api', api);
 
   app.get('/', (_req, res) => res.json({ name: 'lld-studio-api', docs: '/api/health' }));
