@@ -3,6 +3,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { config } from '../config.js';
 import { requireDb } from '../db.js';
 import { User } from '../models/user.js';
+import { Design } from '../models/design.js';
 import { clearSessionCookie, requireUser, setSessionCookie } from '../session.js';
 
 let googleClient;
@@ -82,6 +83,18 @@ export function createAuthRouter({ verifyGoogleToken = verifyWithGoogle } = {}) 
         return res.status(401).json({ error: 'Not signed in' });
       }
       res.json({ user: user.toPublic() });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** DELETE /api/auth/me: permanently delete the account and all of its designs. */
+  router.delete('/me', requireUser, requireDb, async (req, res, next) => {
+    try {
+      await Design.deleteMany({ userId: req.userId });
+      await User.deleteOne({ _id: req.userId });
+      clearSessionCookie(res);
+      res.status(204).end();
     } catch (err) {
       next(err);
     }

@@ -66,3 +66,9 @@ test('POST /api/auth/google needs the database', async () => {
   const res = await request(app).post('/api/auth/google').send({ credential: 'x' });
   assert.equal(res.status, 503);
 });
+
+test('DELETE /api/auth/me requires sign-in and blocks cross-site calls', async () => {
+  assert.equal((await request(app).delete('/api/auth/me')).status, 401);
+  const res = await request(app).delete('/api/auth/me').set('Origin', 'https://evil.example');
+  assert.equal(res.status, 403);
+});
