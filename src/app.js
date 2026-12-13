@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { healthRouter } from './routes/health.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createDesignsRouter } from './routes/designs.js';
 import { readSession } from './session.js';
 import { config } from './config.js';
 
@@ -37,6 +38,7 @@ export function createApp(deps = {}) {
   api.use(sameOriginWrites, readSession);
   api.use('/health', healthRouter);
   api.use('/auth', createAuthRouter(deps));
+  api.use('/designs', createDesignsRouter());
   app.use('/api', api);
 
   app.get('/', (_req, res) => res.json({ name: 'lld-studio-api', docs: '/api/health' }));
